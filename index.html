@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Origen & Fruto | Mantequillas Artesanales</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES --- */
+        :root {
+            --c-mani: #D2691E;
+            --c-pistacho: #93C572;
+            --c-texto: #3E2723;
+            --c-fondo: #FFFBF5;
+            --c-boton: #5D4037;
+            --c-claro: #EADDcF;
+            --c-wsp: #25D366; /* Color oficial WhatsApp */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--c-fondo);
+            color: var(--c-texto);
+            line-height: 1.6;
+        }
+
+        /* --- UI GENERAL --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo { font-size: 1.4rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .logo span { font-family: 'Dancing Script', cursive; text-transform: none; color: var(--c-mani); font-size: 1.6rem; display: block; margin-top: -5px; }
+
+        .nav-links a { text-decoration: none; color: var(--c-texto); margin-left: 20px; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--c-mani); }
+
+        /* --- HERO (PORTADA) --- */
+        header {
+            text-align: center;
+            padding: 6rem 1rem;
+            /* REFERENCIA A LA IMAGEN LOCAL DEL BANNER */
+            background: linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.5)), 
+                        url('banner.jpg');
+            background-size: cover; 
+            background-position: center;
+        }
+        h1 { font-size: 2.5rem; margin-bottom: 1rem; text-shadow: 0px 0px 10px rgba(255,255,255,0.8); }
+        .cta-btn { background-color: var(--c-mani); color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: 600; transition: 0.3s; display: inline-block; }
+        .cta-btn:hover { background-color: var(--c-boton); transform: scale(1.05); }
+
+        /* --- SOBRE NOSOTROS --- */
+        .about-section {
+            padding: 4rem 10%;
+            background-color: white;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 3rem;
+        }
+        .about-text { flex: 1; min-width: 300px; }
+        .about-text h2 { color: var(--c-boton); font-size: 2rem; margin-bottom: 1.5rem; }
+        .about-text p { margin-bottom: 1rem; text-align: justify; }
+        .about-img { flex: 1; min-width: 300px; }
+        .about-img img { width: 100%; border-radius: 20px; box-shadow: 10px 10px 0px var(--c-claro); object-fit: cover; height: 350px; }
+
+        /* --- PRODUCTOS --- */
+        .products-section { padding: 4rem 5%; }
+        .section-title { text-align: center; margin-bottom: 3rem; font-size: 2rem; color: var(--c-boton); }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+        
+        .product-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s;
+            display: flex; flex-direction: column;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-img { width: 100%; height: 250px; object-fit: cover; }
+        .product-info { padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; }
+        .price { font-size: 1.3rem; font-weight: 700; color: var(--c-boton); margin: 0.5rem 0; }
+        
+        .btn-group { margin-top: auto; display: flex; gap: 10px; flex-direction: column; }
+        .btn-details {
+            background: transparent; border: 2px solid var(--c-mani); color: var(--c-mani);
+            padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s;
+        }
+        .btn-details:hover { background: var(--c-mani); color: white; }
+        
+        .buy-btn {
+            background-color: var(--c-pistacho); color: var(--c-texto); border: none;
+            padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600;
+        }
+        .buy-btn:hover { filter: brightness(0.95); }
+
+        /* --- MODAL (POP-UP) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(62, 39, 35, 0.7);
+            display: none; justify-content: center; align-items: center; 
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white; width: 100%; max-width: 600px; max-height: 90vh;
+            overflow-y: auto; border-radius: 15px; padding: 2rem; position: relative;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .close-modal {
+            position: absolute; top: 15px; right: 20px; font-size: 2rem; cursor: pointer; color: #999;
+        }
+        .close-modal:hover { color: var(--c-mani); }
+
+        .modal-header h3 { color: var(--c-boton); font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .modal-tag { background: var(--c-claro); padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; display: inline-block; margin-bottom: 1.5rem; font-weight: bold;}
+        
+        .detail-box { margin-bottom: 1.5rem; border-left: 4px solid var(--c-mani); padding-left: 15px; }
+        .detail-box h4 { margin-bottom: 0.5rem; color: var(--c-texto); text-transform: uppercase; font-size: 0.9rem; letter-spacing: 1px; }
+        .detail-box ul { padding-left: 20px; font-size: 0.95rem; color: #555; }
+        .detail-box p { font-size: 0.95rem; color: #555; }
+
+        .ideal-for { background-color: #f4f9f4; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; }
+        .ideal-for h4 { color: var(--c-pistacho); display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem;}
+
+        /* --- BOTÓN FLOTANTE WHATSAPP --- */
+        .float-wsp {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--c-wsp);
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .float-wsp:hover {
+            transform: scale(1.1);
+            background-color: #1ebc57;
+        }
+
+        .float-wsp svg {
+            width: 35px;
+            height: 35px;
+            fill: white;
+        }
+
+        /* --- FOOTER --- */
+        footer { 
+            background-color: var(--c-boton); 
+            color: var(--c-claro); 
+            text-align: center; 
+            padding: 4rem 1rem; 
+            margin-top: 4rem; 
+        }
+        
+        .footer-content p { margin: 10px 0; }
+        .footer-link { color: white; text-decoration: none; transition: 0.3s; }
+        .footer-link:hover { color: var(--c-mani); text-decoration: underline;}
+
+        @media (max-width: 768px) {
+            .about-section { flex-direction: column-reverse; padding: 3rem 5%; }
+            .nav-links { display: none; }
+            .float-wsp { width: 50px; height: 50px; bottom: 20px; right: 20px; }
+            .float-wsp svg { width: 28px; height: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Origen & Fruto <span>por Cecilia</span></div>
+        <div class="nav-links">
+            <a href="#nosotros">Historia</a>
+            <a href="#productos">Productos</a>
+            <a href="#contacto">Contacto</a>
+        </div>
+    </nav>
+
+    <header>
+        <h1>Del campo a tu cuchara</h1>
+        <p style="max-width:600px; margin:0 auto 2rem;">Mantequillas 100% artesanales, creadas para nutrir tu cuerpo con el sabor real de la naturaleza.</p>
+        <a href="#productos" class="cta-btn">Ver Catálogo</a>
+    </header>
+
+    <section id="nosotros" class="about-section">
+        <div class="about-img">
+            <img src="cecilia_nueva.jpg" alt="Cecilia preparando mantequilla">
+        </div>
+        <div class="about-text">
+            <h2>Nuestra Esencia</h2>
+            <p>Hola, soy Cecilia. <strong>Origen & Fruto</strong> nació en mi cocina, buscando una alternativa a las pastas industriales llenas de aceites hidrogenados y azúcar escondida.</p>
+            <p>Aquí no usamos atajos. Cada frasco se elabora en pequeños lotes ("Small Batch"), asegurando que el tostado sea perfecto y la textura inigualable.</p>
+            <p>Mi promesa es simple: <strong>Etiquetas limpias para una vida sana.</strong> Si no lo comería mi familia, no lo vendo.</p>
+        </div>
+    </section>
+
+    <section id="productos" class="products-section">
+        <h2 class="section-title">Nuestra Despensa</h2>
+        <div class="product-grid" id="grid-productos">
+            </div>
+    </section>
+
+    <a href="#" onclick="contactarGeneral()" class="float-wsp" title="Hablar por WhatsApp">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+            <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-27.9l-6.7-4.5-69.8 18.3 18.6-68.1-4.4-6.9c-19-30.2-29-65.6-29-102.8 0-105.7 86.1-191.6 192-191.6 51.2 0 99.4 19.9 135.5 56 36.1 36.1 56 84.4 56 135.6 0 105.7-86.1 191.6-192.1 191.6zM327.6 306c-7.5-3.8-44.5-22-51.4-24.6-6.9-2.6-12-3.9-17 3.8-5.1 7.7-19.6 24.6-24 29.8-4.4 5.2-8.8 5.8-16.3 2.1-7.5-3.8-31.6-11.7-60.2-37.2-22.3-19.9-37.3-44.5-41.6-52-4.3-7.4-.5-11.4 3.3-15.1 3.4-3.4 7.5-8.9 11.3-13.4 3.8-4.5 5.1-7.6 7.6-12.7 2.6-5.1 1.3-9.5-.6-13.4-1.9-3.8-17-41-23.3-56.1-6.2-14.9-12.5-12.9-17-13.1-4.3-.2-9.1-.2-13.9-.2-4.8 0-12.5 1.8-19.1 8.9-6.5 7.1-25.1 24.5-25.1 59.8 0 35.3 25.4 69.4 28.9 74.3 3.5 4.9 50.1 76.5 121.3 107.3 17 7.3 30.2 11.7 40.5 15 17.1 5.4 32.7 4.6 44.9 2.8 13.5-2 44.5-18.2 50.8-35.7 6.3-17.5 6.3-32.5 4.4-35.7-1.9-3.2-6.9-5.1-14.4-8.9z"/>
+        </svg>
+    </a>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModal()">&times;</span>
+            <div class="modal-header">
+                <h3 id="m-titulo">Nombre Producto</h3>
+                <span class="modal-tag" id="m-tag">100% Natural</span>
+            </div>
+            <div class="detail-box">
+                <h4>Ingredientes</h4>
+                <p id="m-ingredientes">...</p>
+            </div>
+            <div class="detail-box">
+                <h4>Beneficios & Propiedades</h4>
+                <ul id="m-beneficios"></ul>
+            </div>
+            <div class="ideal-for">
+                <h4>★ Ideal para...</h4>
+                <p id="m-ideal">...</p>
+            </div>
+            <button class="buy-btn" id="m-btn-wsp" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                Pedir ahora por WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <footer id="contacto">
+        <div class="logo" style="margin-bottom: 1.5rem;">Origen & Fruto <span>por Cecilia</span></div>
+        
+        <div class="footer-content" style="margin-bottom: 2rem; font-size: 1.1rem;">
+            <p>📍 <strong>Dirección:</strong> Av. Apoquindo 1234, Local 5, Las Condes, Santiago.</p>
+            <p>✉️ <strong>Email:</strong> <a href="mailto:hola@origenyfruto.cl" class="footer-link">hola@origenyfruto.cl</a></p>
+            <p>📱 <strong>WhatsApp:</strong> <a href="https://wa.me/56912345678" target="_blank" class="footer-link">+56 9 1234 5678</a></p>
+        </div>
+
+        <small>&copy; <span id="year"></span> Hecho con dedicación en Chile.</small>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // --- IMPORTANTE: NÚMERO DE TELÉFONO DE CECILIA ---
+        // Pon el número aquí (código país + número). Ejemplo: 56912345678
+        const numeroCecilia = "56912345678"; 
+
+        // 1. BASE DE DATOS DE PRODUCTOS
+        const productos = [
+            {
+                id: 1,
+                nombre: "Clásica de Maní",
+                precio: "$5.000",
+                gramaje: "380g",
+                // REFERENCIA A LA IMAGEN LOCAL DE MANÍ
+                img: "mani.jpg", 
+                ingredientes: "100% Maní tostado seleccionado. Sin sal, sin azúcar, sin aceites.",
+                beneficios: ["Alto contenido proteico.", "Energía inmediata.", "Grasas saludables."],
+                idealPara: "Deportistas y estudiantes. Clásico desayuno con avena.",
+                mensajeWsp: "Hola Cecilia, quiero encargar la Mantequilla de Maní."
+            },
+            {
+                id: 2,
+                nombre: "Almendra Tostada",
+                precio: "$8.500",
+                gramaje: "250g",
+                // REFERENCIA A LA IMAGEN LOCAL DE ALMENDRA
+                img: "almendra.jpg", 
+                ingredientes: "100% Almendras Nonpareil tostadas.",
+                beneficios: ["Vitamina E (Piel).", "Calcio y Magnesio.", "Digestión ligera."],
+                idealPara: "Skincare desde dentro, dietas Keto y cuidado óseo.",
+                mensajeWsp: "Hola Cecilia, quiero encargar la Mantequilla de Almendra."
+            },
+            {
+                id: 3,
+                nombre: "Pistacho Real",
+                precio: "$12.000",
+                gramaje: "200g",
+                // REFERENCIA A LA NUEVA IMAGEN LOCAL DE PISTACHO
+                img: "pistacho.jpg", 
+                ingredientes: "100% Pistachos pelados y tostados.",
+                beneficios: ["Aminoácidos completos.", "Salud ocular (Luteína).", "Antioxidante."],
+                idealPara: "Regalos gourmet, repostería fina o darse un lujo.",
+                mensajeWsp: "Hola Cecilia, me interesa la Mantequilla de Pistacho."
+            },
+            {
+                id: 4,
+                nombre: "Cajú (Anacardo)",
+                precio: "$9.000",
+                gramaje: "250g",
+                img: "https://placehold.co/400x400/F5DEB3/3E2723?text=Mantequilla+Caju", 
+                ingredientes: "100% Castañas de Cajú tostadas.",
+                beneficios: ["Textura extra cremosa.", "Alto en Cobre (Inmunidad).", "Ayuda al sueño."],
+                idealPara: "Niños (sabor dulce), Veganos (salsas) y relax.",
+                mensajeWsp: "Hola Cecilia, quiero probar la de Cajú."
+            },
+            {
+                id: 5,
+                nombre: "Nuez Mariposa",
+                precio: "$7.500",
+                gramaje: "250g",
+                img: "https://placehold.co/400x400/8B4513/FFFFFF?text=Mantequilla+Nuez", 
+                ingredientes: "100% Nueces mariposa chilenas tostadas.",
+                beneficios: ["Omega-3 vegetal.", "Salud cerebral.", "Antiinflamatorio."],
+                idealPara: "Estudiantes (Brain food) y salud cardiovascular.",
+                mensajeWsp: "Hola Cecilia, quiero encargar la Mantequilla de Nuez."
+            },
+            {
+                id: 6,
+                nombre: "Caramelo de Dátil",
+                precio: "$6.000",
+                gramaje: "300g",
+                img: "https://placehold.co/400x400/5D4037/FFFFFF?text=Pasta+Datiles", 
+                ingredientes: "100% Dátiles deshuesados e hidratados.",
+                beneficios: ["Endulzante natural.", "Fibra digestiva.", "Energía para runners."],
+                idealPara: "Reemplazo del azúcar en postres y energía rápida.",
+                mensajeWsp: "Hola Cecilia, quiero el Caramelo de Dátiles."
+            }
+        ];
+
+        // 2. RENDERIZAR PRODUCTOS
+        const grid = document.getElementById('grid-productos');
+        
+        productos.forEach(prod => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <img src="${prod.img}" alt="${prod.nombre}" class="product-img">
+                <div class="product-info">
+                    <h3>${prod.nombre}</h3>
+                    <div class="price">${prod.precio} <span style="font-size:0.8rem; color:#666; font-weight:normal">/ ${prod.gramaje}</span></div>
+                    <div class="btn-group">
+                        <button class="buy-btn" onclick="pedirWsp('${prod.mensajeWsp}')">Pedir Rápido</button>
+                        <button class="btn-details" onclick="abrirModal(${prod.id})">Ver propiedades +</button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // 3. FUNCIONES
+        const modal = document.getElementById('modal');
+
+        function abrirModal(id) {
+            const producto = productos.find(p => p.id === id);
+            document.getElementById('m-titulo').innerText = producto.nombre;
+            document.getElementById('m-ingredientes').innerText = producto.ingredientes;
+            document.getElementById('m-ideal').innerText = producto.idealPara;
+            
+            const ulBeneficios = document.getElementById('m-beneficios');
+            ulBeneficios.innerHTML = "";
+            producto.beneficios.forEach(b => {
+                const li = document.createElement('li');
+                li.innerText = b;
+                ulBeneficios.appendChild(li);
+            });
+
+            document.getElementById('m-btn-wsp').onclick = function() {
+                pedirWsp(producto.mensajeWsp);
+            };
+
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarModal() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) { cerrarModal(); }
+        }
+
+        // Función para pedir producto específico
+        function pedirWsp(mensaje) {
+            const url = `https://wa.me/${numeroCecilia}?text=${encodeURIComponent(mensaje)}`;
+            window.open(url, '_blank');
+        }
+
+        // Función para el botón flotante general
+        function contactarGeneral() {
+            const mensaje = "Hola Cecilia, visité tu web y tengo una consulta.";
+            const url = `https://wa.me/${numeroCecilia}?text=${encodeURIComponent(mensaje)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
